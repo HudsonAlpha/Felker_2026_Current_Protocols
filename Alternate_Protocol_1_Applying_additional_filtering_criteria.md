@@ -7,28 +7,28 @@ We include these steps in this notebook, as these alternate filtering strategies
 ```
 %run Support_Protocol_1_Setting_up_python_environment.ipynb
 ```
-```
-CFTR_vat_path = f'{bucket}/VAT_screen_CFTR.tsv'
-CFTR_vat_table = hl.import_table(CFTR_vat_path, force=True, quote='"', delimiter="\t", force_bgz=True)
-CFTR_vat_table = CFTR_vat_table.key_by("vid")
-```
 
 ## 1. In Basic Protocol 1, the criteria filtered upon was a “string” data type. Below, we demonstrate filtering on integer and float data types as well.
 (Optional filtering after Step 4 in Basic Protocol 1)
 
+```
+vat_path = f'{bucket}/VAT_screen_{"_".join(genes)}.tsv' 
+vat_table = hl.import_table(vat_path, force=True, quote='"', delimiter="\t", force_bgz=True)
+vat_table = vat_table.key_by("vid")
+```
+
 Filtering on variants with an allele count of less than or equal to 100, using the gvs_all_ac field (integer data type) which is the count of alternate alleles across the short-read WGS callset. 
 
 ```
-CFTR_vat_table = CFTR_vat_table.annotate(gvs_all_ac = hl.parse_float(CFTR_vat_table.gvs_all_ac))
-CFTR_ac_100 = CFTR_vat_table.filter(CFTR_vat_table.gvs_all_ac <= 100)
-CFTR_ac_100.count()
+vat_table = vat_table.annotate(gvs_all_ac = hl.parse_float(vat_table.gvs_all_ac))
+ac_100 = vat_table.filter(vat_table.gvs_all_ac <= 100)
 ```
 
 Filtering on variants with REVEL scores (a pathogenicity predictor for missense variants (Ioannidis, 2016)) of greater than 0.10. 
 
 ```
-CFTR_vat_table = CFTR_vat_table.annotate(revel = hl.parse_float(CFTR_vat_table.revel))
-CFTR_revel_010 = CFTR_vat_table.filter(CFTR_vat_table.revel >= 0.10)
+vat_table = vat_table.annotate(revel = hl.parse_float(vat_table.revel))
+revel_010 = vat_table.filter(vat_table.revel >= 0.10)
 ```
 
 ## 2. Filter VAT using genomic regions instead of gene name 
